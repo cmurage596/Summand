@@ -1,0 +1,229 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useAppState } from "./AppState";
+import { GitHubImport } from "./GitHubImport";
+import { currencyName, fetchFxRate, listCurrencies } from "@/lib/currency";
+import { LABELS, PROJECT_FLOORS_KES } from "@/lib/pricing/defaults";
+import type { ClientType, Invoice, LineItem, WorkItem } from "@/lib/pricing/types";
+import { newId } from "@/lib/storage";
+
+function Select<T extends string>({ value, options, onChange }: { value: T; options: Record<T, string>; onChange: (v: T) => void }) {
+  return (
+    <select className="field" value={value} onChange={(e) => onChange(e.target.value as T)}>
+      {(Object.keys(options) as T[]).map((k) => (
+        <option key={k} value={k}>
+          {options[k]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+const num = (v: string) => (v === "" ? 0 : Number(v));
+
+export function InvoiceEditor() {
+  const { invoice, pricing, profile, update } = useAppState();
+  const currencies = useMemo(listCurrencies, []);
+  const [fxStatus, setFxStatus] = useState("");
+
+  const set = (patch: Partial<Invoice>) => update((s) => ({ ...s, invoice: { ...s.invoice, ...patch } }));
+  const setItem = (id: string, patch: Partial<LineItem>) =>
+    set({ items: invoice.items.map((it) => (it.id === id ? ({ ...it, ...patch } as LineItem) : it)) });
+  const removeItem = (id: string) => set({ items: invoice.items.filter((it) => it.id !== id) });
+  const addItem = (item: LineItem) => set({ items: [...invoice.items, item] });
+
+  const addWork = (patch: Partial<WorkItem> = {}) =>
+    addItem({ id: newId(), kind: "work", description: "", hours: 10, complexity: "standard", stack: "modern", commitment: "standard", ...patch });
+
+  async function changeCurrency(currency: string) {
+    // A non-home currency starts with no rate, so nothing is priced at a wrong 1:1 rate if the lookup fails.
+    set({ currency, fxRate: currency === pricing.homeCurrency ? 1 : 0 });
+    if (currency === pricing.homeCurrency) return setFxStatus("");
+    setFxStatus("Fetching rate…");
+    const rate = await fetchFxRate(pricing.homeCurrency, currency);
+    if (rate) {
+      update((s) => ({ ...s, invoice: { ...s.invoice, fxRate: rate } }));
+      setFxStatus(`Live rate loaded. Edit it if you agreed a different one.`);
+    } else setFxStatus("Couldn't fetch a rate. Enter it manually.");
+  }
+
+  const homeIsKes = pricing.homeCurrency === "KES";
+
+  return (
+    <div className="space-y-4">
+      <section className="card grid grid-cols-2 gap-3">
+        <div>
+          <label className="label">Invoice number</label>
+          <input className="field" value={invoice.number} onChange={(e) => set({ number: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">Currency</label>
+          <select className="field" value={invoice.currency} onChange={(e) => changeCurrency(e.target.value)}>
+            {currencies.map((c) => (
+              <option key={c} value={c}>
+                {c} · {currencyName(c)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">Issue date</label>
+          <input type="date" className="field" value={invoice.issueDate} onChange={(e) => set({ issueDate: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">Due date</label>
+          <input type="date" className="field" value={invoice.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
+        </div>
+        {invoice.currency !== pricing.homeCurrency && (
+          <div className="col-span-2">
+            <label className="label">
+              Exchange rate: {invoice.currency} per 1 {pricing.homeCurrency}
+            </label>
+            <input type="number" step="any" min="0" className="field" value={invoice.fxRate} onChange={(e) => set({ fxRate: num(e.target.value) })} />
+            {fxStatus && <p className="mt-1 text-xs text-muted">{fxStatus}</p>}
+          </div>
+        )}
+      </section>
+
+      <section className="card grid grid-cols-2 gap-3">
+        <h2 className="col-span-2 text-sm font-semibold">Client</h2>
+        <div>
+          <label className="label">Name</label>
+          <input className="field" value={invoice.client.name} onChange={(e) => set({ client: { ...invoice.client, name: e.target.value } })} />
+        </div>
+        <div>
+          <label className="label">Email</label>
+          <input className="field" value={invoice.client.email} onChange={(e) => set({ client: { ...invoice.client, email: e.target.value } })} />
+        </div>
+        <div>
+          <label className="label">Address</label>
+          <input className="field" value={invoice.client.address} onChange={(e) => set({ client: { ...invoice.client, address: e.target.value } })} />
+        </div>
+        <div>
+          <label className="label">Client type</label>
+          <Select<ClientType> value={invoice.client.type} options={LABELS.clientType} onChange={(type) => set({ client: { ...invoice.client, type } })} />
+        </div>
+      </section>
+
+      <section className="card space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="mr-auto text-sm font-semibold">Line items</h2>
+          <button className="btn" onClick={() => addWork()}>
+            + Work
+          </button>
+          <button className="btn" onClick={() => addItem({ id: newId(), kind: "fixed", description: "", quantity: 1, unitPrice: 5000 })}>
+            + Fixed item
+          </button>
+          <button className="btn" onClick={() => addItem({ id: newId(), kind: "cost", description: "", amount: 1500, markupPct: 0 })}>
+            + Pass-through cost
+          </button>
+        </div>
+        <GitHubImport token={profile.githubToken} onImport={addWork} />
+        {invoice.items.length === 0 && <p className="text-sm text-muted">No items yet. Add work, or import effort from a GitHub repo.</p>}
+        {invoice.items.map((it) => (
+          <div key={it.id} className="space-y-2 rounded-md border border-line p-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">{it.kind === "cost" ? "cost" : it.kind}</span>
+              <input
+                className="field"
+                placeholder="Description"
+                value={it.description}
+                onChange={(e) => setItem(it.id, { description: e.target.value })}
+              />
+              <button className="btn" aria-label="Remove item" onClick={() => removeItem(it.id)}>
+                ✕
+              </button>
+            </div>
+            {it.kind === "work" && (
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                <div>
+                  <label className="label">Estimated hours</label>
+                  <input type="number" min="0" step="0.25" className="field" value={it.hours} onChange={(e) => setItem(it.id, { hours: num(e.target.value) })} />
+                </div>
+                <div>
+                  <label className="label">Level of work</label>
+                  <Select value={it.complexity} options={LABELS.complexity} onChange={(complexity) => setItem(it.id, { complexity })} />
+                </div>
+                <div>
+                  <label className="label">Tools / stack</label>
+                  <Select value={it.stack} options={LABELS.stack} onChange={(stack) => setItem(it.id, { stack })} />
+                </div>
+                <div>
+                  <label className="label">Commitment</label>
+                  <Select value={it.commitment} options={LABELS.commitment} onChange={(commitment) => setItem(it.id, { commitment })} />
+                </div>
+                <div className="col-span-2">
+                  <label className="label">Market floor ({pricing.homeCurrency})</label>
+                  <div className="flex gap-2">
+                    <input type="number" min="0" className="field" value={it.floor ?? 0} onChange={(e) => setItem(it.id, { floor: num(e.target.value) })} />
+                    {homeIsKes && (
+                      <select className="field" value="" onChange={(e) => setItem(it.id, { floor: Number(e.target.value) })}>
+                        <option value="" disabled>
+                          Kenyan preset…
+                        </option>
+                        {PROJECT_FLOORS_KES.map((f) => (
+                          <option key={f.label} value={f.amount}>
+                            {f.label} ({f.amount.toLocaleString()})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+                {it.source && <p className="col-span-full text-xs text-muted">{it.source}</p>}
+              </div>
+            )}
+            {it.kind === "fixed" && (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="label">Quantity</label>
+                  <input type="number" min="0" className="field" value={it.quantity} onChange={(e) => setItem(it.id, { quantity: num(e.target.value) })} />
+                </div>
+                <div>
+                  <label className="label">Unit price ({pricing.homeCurrency})</label>
+                  <input type="number" min="0" className="field" value={it.unitPrice} onChange={(e) => setItem(it.id, { unitPrice: num(e.target.value) })} />
+                </div>
+              </div>
+            )}
+            {it.kind === "cost" && (
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="label">Cost ({pricing.homeCurrency})</label>
+                  <input type="number" min="0" className="field" value={it.amount} onChange={(e) => setItem(it.id, { amount: num(e.target.value) })} />
+                </div>
+                <div>
+                  <label className="label">Handling markup %</label>
+                  <input type="number" min="0" className="field" value={it.markupPct} onChange={(e) => setItem(it.id, { markupPct: num(e.target.value) })} />
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section className="card grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div>
+          <label className="label">Discount %</label>
+          <input type="number" min="0" max="100" className="field" value={invoice.discountPct} onChange={(e) => set({ discountPct: num(e.target.value) })} />
+        </div>
+        <div>
+          <label className="label">Tax label</label>
+          <input className="field" value={invoice.taxLabel} onChange={(e) => set({ taxLabel: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">Tax %</label>
+          <input type="number" min="0" className="field" value={invoice.taxPct} onChange={(e) => set({ taxPct: num(e.target.value) })} />
+        </div>
+        <div>
+          <label className="label">Deposit %</label>
+          <input type="number" min="0" max="100" className="field" value={invoice.depositPct} onChange={(e) => set({ depositPct: num(e.target.value) })} />
+        </div>
+        <div className="col-span-full">
+          <label className="label">Notes and terms</label>
+          <textarea rows={3} className="field" value={invoice.notes} onChange={(e) => set({ notes: e.target.value })} />
+        </div>
+      </section>
+    </div>
+  );
+}

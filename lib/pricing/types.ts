@@ -1,0 +1,82 @@
+export type Level = "junior" | "mid" | "senior" | "lead";
+export type Complexity = "simple" | "standard" | "complex" | "critical";
+export type Stack = "nocode" | "modern" | "mobile" | "cloud";
+export type Commitment = "flexible" | "standard" | "priority" | "rush";
+export type ClientType = "local" | "corporate" | "international";
+
+export interface Multipliers {
+  complexity: Record<Complexity, number>;
+  stack: Record<Stack, number>;
+  commitment: Record<Commitment, number>;
+  clientType: Record<ClientType, number>;
+}
+
+/** Everything the pricing engine needs to know about you. Rates are in your home currency. */
+export interface PricingSettings {
+  homeCurrency: string;
+  level: Level;
+  hourlyRate: number;
+  /** Extra time added to every estimate for revisions and unknowns, e.g. 15 = +15%. */
+  bufferPct: number;
+  multipliers: Multipliers;
+}
+
+/** Billable work, priced from hours and the four factors. */
+export interface WorkItem {
+  id: string;
+  kind: "work";
+  description: string;
+  hours: number;
+  complexity: Complexity;
+  stack: Stack;
+  commitment: Commitment;
+  /** Market minimum for this kind of job, in home currency. The line never prices below it. */
+  floor?: number;
+  /** Where the hours came from, e.g. a GitHub import summary. Shown only in the private breakdown. */
+  source?: string;
+}
+
+/** A flat-priced deliverable such as CMS setup or a retainer month, in home currency. */
+export interface FixedItem {
+  id: string;
+  kind: "fixed";
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+/** A third-party cost passed through to the client (domain, hosting, APIs), in home currency. */
+export interface CostItem {
+  id: string;
+  kind: "cost";
+  description: string;
+  amount: number;
+  markupPct: number;
+}
+
+export type LineItem = WorkItem | FixedItem | CostItem;
+
+export interface Client {
+  name: string;
+  email: string;
+  address: string;
+  type: ClientType;
+}
+
+export interface Invoice {
+  id: string;
+  number: string;
+  issueDate: string;
+  dueDate: string;
+  /** ISO 4217 code the invoice is billed in. */
+  currency: string;
+  /** Units of invoice currency per 1 unit of home currency. 1 when they match. */
+  fxRate: number;
+  client: Client;
+  items: LineItem[];
+  discountPct: number;
+  taxPct: number;
+  taxLabel: string;
+  depositPct: number;
+  notes: string;
+}

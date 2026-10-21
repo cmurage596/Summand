@@ -18,6 +18,8 @@ const work = (patch: Partial<WorkItem> = {}): WorkItem => ({
 
 const invoice = (patch: Partial<Invoice> = {}): Invoice => ({
   id: "i",
+  kind: "invoice",
+  status: "draft",
   number: "INV-0001",
   issueDate: "2026-10-21",
   dueDate: "2026-11-04",

@@ -4,19 +4,10 @@ import { useState } from "react";
 import { useAppState } from "@/components/AppState";
 import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { InvoicePreview } from "@/components/InvoicePreview";
-import { newInvoice } from "@/lib/storage";
 
 export default function InvoicePage() {
-  const { ready, update } = useAppState();
+  const { ready, invoice, newDocument, convertToInvoice } = useAppState();
   const [showBreakdown, setShowBreakdown] = useState(true);
-
-  function startNew() {
-    if (!confirm("Start a new invoice? The current one will be cleared.")) return;
-    update((s) => {
-      const profile = { ...s.profile, nextInvoiceNumber: s.profile.nextInvoiceNumber + 1 };
-      return { ...s, profile, invoice: newInvoice(profile, s.pricing) };
-    });
-  }
 
   if (!ready) return <p className="text-sm text-muted">Loading…</p>;
 
@@ -27,9 +18,17 @@ export default function InvoicePage() {
           <button className="btn-primary" onClick={() => window.print()}>
             Print / save as PDF
           </button>
-          <button className="btn" onClick={startNew}>
+          <button className="btn" onClick={() => newDocument("invoice")}>
             New invoice
           </button>
+          <button className="btn" onClick={() => newDocument("quote")}>
+            New quote
+          </button>
+          {invoice.kind === "quote" && (
+            <button className="btn" onClick={() => convertToInvoice(invoice)}>
+              Turn into invoice
+            </button>
+          )}
           <label className="ml-auto flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={showBreakdown} onChange={(e) => setShowBreakdown(e.target.checked)} />
             Show pricing breakdown

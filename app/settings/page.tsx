@@ -51,6 +51,11 @@ export default function SettingsPage() {
           <label className="label">Next invoice number</label>
           <input type="number" min="1" className="field" value={profile.nextInvoiceNumber} onChange={(e) => setProfile({ nextInvoiceNumber: num(e.target.value) })} />
         </div>
+        {text("quotePrefix", "Quote number prefix")}
+        <div>
+          <label className="label">Next quote number</label>
+          <input type="number" min="1" className="field" value={profile.nextQuoteNumber} onChange={(e) => setProfile({ nextQuoteNumber: num(e.target.value) })} />
+        </div>
       </section>
 
       <section className="card grid gap-3 md:grid-cols-2">
@@ -122,7 +127,7 @@ export default function SettingsPage() {
       <section className="card space-y-2">
         <h2 className="text-sm font-semibold">GitHub</h2>
         <p className="text-xs text-muted">
-          Needed for private repos and to avoid rate limits. Use a fine-grained token with read-only access to Contents and Metadata. It is stored only in this browser.
+          Needed for private repos and to avoid rate limits. Use a fine-grained token with read-only access to Contents and Metadata. It is stored only in this browser, never in your account.
         </p>
         <input type="password" className="field" placeholder="github_pat_…" value={profile.githubToken} onChange={(e) => setProfile({ githubToken: e.target.value })} />
       </section>

@@ -63,8 +63,19 @@ export interface Client {
   type: ClientType;
 }
 
+/** A client kept in your client list, to reuse on new quotes and invoices. */
+export interface SavedClient extends Client {
+  id: string;
+}
+
+export type DocumentKind = "quote" | "invoice";
+export type DocumentStatus = "draft" | "sent" | "accepted" | "paid" | "void";
+
+/** A quote or an invoice. Both are priced the same way. */
 export interface Invoice {
   id: string;
+  kind: DocumentKind;
+  status: DocumentStatus;
   number: string;
   issueDate: string;
   dueDate: string;
@@ -73,6 +84,10 @@ export interface Invoice {
   /** Units of invoice currency per 1 unit of home currency. 1 when they match. */
   fxRate: number;
   client: Client;
+  /** The saved client this document was made for, if any. `client` is the copy printed on it. */
+  clientId?: string;
+  /** For an invoice made from a quote, that quote's id. */
+  quoteId?: string;
   items: LineItem[];
   discountPct: number;
   taxPct: number;

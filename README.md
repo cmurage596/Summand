@@ -16,8 +16,9 @@ The defaults come from research on what Kenyan developers charge (October 2026),
 
 ```bash
 npm install
+cp .env.example .env.local   # optional: add Supabase keys, see docs/SUPABASE.md
 npm run dev        # http://localhost:3000
-npm test           # pricing engine and GitHub effort tests
+npm test           # pricing engine, GitHub effort and database mapping tests
 npm run build
 ```
 
@@ -27,7 +28,9 @@ npm run build
 - **GitHub effort import.** Point it at a repo (and optionally a date range) and it estimates hours from commit timestamps, suggests the level of work and stack from `package.json` and the file tree, and lets you leave out other people's commits. Private repos need a read-only fine-grained token in Settings.
 - **Private breakdown.** Next to the invoice you see how each factor moved the price and whether the market floor kicked in. It never prints.
 - **Print / save as PDF** through the browser's print dialog.
-- Everything is stored in your browser's localStorage. There is no backend yet.
+- **Quotes and invoices, saved.** Every quote and invoice is kept (with status: draft, sent, accepted, paid, void), clients can be saved and reused, and a quote turns into an invoice in one click.
+- **Accounts on Supabase.** With Supabase keys set, you sign in (password or emailed link) and everything is stored in Postgres, protected by row-level security so each account sees only its own data. Setup steps: [docs/SUPABASE.md](docs/SUPABASE.md).
+- **Works without a backend.** Leave the keys out and Quotient runs browser-only, saving to localStorage. Data saved that way (including from v1) can be copied into an account after signing in.
 
 ## Where things live
 
@@ -37,8 +40,12 @@ npm run build
 | Pricing engine | `lib/pricing/engine.ts` |
 | Currency formatting and exchange rates | `lib/currency.ts` |
 | GitHub effort estimate and stack/level suggestions | `lib/github.ts` |
-| Saved state | `lib/storage.ts` |
+| Profile and new-document defaults | `lib/storage.ts` |
+| Saving: browser and Supabase stores | `lib/store.ts` |
+| App types ↔ database rows | `lib/db.ts` |
+| Supabase client (null when keys are missing) | `lib/supabase.ts` |
+| Database schema and row-level security | `supabase/migrations/` |
 | Invoice editor, preview, GitHub import | `components/` |
 | Pages | `app/` |
 
-The pricing engine has no UI or browser dependencies, so it can move to a server or API unchanged when Quotient gets accounts.
+The pricing engine has no UI or browser dependencies, so it can move to a server or API unchanged. Prices are worked out in the app; the database stores the inputs (hours, factors, rates), not the totals.

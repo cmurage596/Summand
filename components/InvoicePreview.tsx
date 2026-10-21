@@ -10,7 +10,7 @@ const x = (n: number) => `×${n.toFixed(2).replace(/\.?0+$/, "")}`;
 function lineDetail(line: PricedLine, currency: string): string {
   const it = line.item;
   if (it.kind === "fixed") return it.quantity === 1 ? "" : `${it.quantity} × ${formatMoney(line.amount / it.quantity, currency)}`;
-  if (it.kind === "cost") return [it.provider, it.period].filter(Boolean).join(" · ");
+  if (it.kind === "cost") return "";
   return "";
 }
 
@@ -72,7 +72,6 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
         {totals.thirdParty.length > 0 && (
           <LineTable
             title="Third-party charges"
-            note="Billed by the providers below and passed on at cost. Not subject to the discount or tax above."
             lines={totals.thirdParty}
             money={money}
             currency={c}

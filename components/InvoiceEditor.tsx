@@ -168,27 +168,14 @@ export function InvoiceEditor() {
           <button className="btn" onClick={() => addItem({ id: newId(), kind: "fixed", description: "", quantity: 1, unitPrice: 5000 })}>
             + Fixed item
           </button>
-          <select
-            className="field w-auto"
-            value=""
-            aria-label="Add a third-party charge"
-            onChange={(e) => {
-              const preset = THIRD_PARTY_PRESETS[Number(e.target.value)];
-              if (preset) addItem({ id: newId(), kind: "cost", description: preset.description, provider: preset.provider === "Other" ? "" : preset.provider, period: preset.period, amount: 0, markupPct: 0 });
-            }}
-          >
-            <option value="" disabled>
-              + Third-party charge…
-            </option>
-            {THIRD_PARTY_PRESETS.map((p, i) => (
-              <option key={p.provider} value={i}>
-                {p.provider === "Other" ? "Other (blank)" : `${p.provider}: ${p.description}`}
-              </option>
-            ))}
-          </select>
+          {THIRD_PARTY_PRESETS.map((label) => (
+            <button key={label} className="btn" onClick={() => addItem({ id: newId(), kind: "cost", description: label, amount: 0, markupPct: 0 })}>
+              + {label}
+            </button>
+          ))}
         </div>
         <GitHubImport token={profile.githubToken} onImport={addWork} />
-        {invoice.items.length === 0 && <p className="text-sm text-muted">No items yet. Add work, import effort from a GitHub repo, or add a third-party charge such as hosting.</p>}
+        {invoice.items.length === 0 && <p className="text-sm text-muted">No items yet. Add work, import effort from a GitHub repo, or add hosting or a domain.</p>}
         {invoice.items.map((it) => (
           <div key={it.id} className="space-y-2 rounded-md border border-line p-3">
             <div className="flex items-center gap-2">
@@ -255,24 +242,12 @@ export function InvoiceEditor() {
               </div>
             )}
             {it.kind === "cost" && (
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="label">Provider</label>
-                  <input className="field" placeholder="Vercel" value={it.provider ?? ""} onChange={(e) => setItem(it.id, { provider: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Period</label>
-                  <input className="field" placeholder="Nov 2026" value={it.period ?? ""} onChange={(e) => setItem(it.id, { period: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Amount from the bill ({pricing.homeCurrency})</label>
+                  <label className="label">Amount ({pricing.homeCurrency})</label>
                   <input type="number" min="0" step="any" className="field" value={it.amount} onChange={(e) => setItem(it.id, { amount: num(e.target.value) })} />
                 </div>
-                <div>
-                  <label className="label">Handling markup %</label>
-                  <input type="number" min="0" className="field" value={it.markupPct} onChange={(e) => setItem(it.id, { markupPct: num(e.target.value) })} />
-                </div>
-                <p className="col-span-full text-xs text-muted">Printed under &ldquo;Third-party charges&rdquo;, after your services. Discount and tax don&apos;t apply to it.</p>
+                <p className="col-span-full text-xs text-muted">Printed under &ldquo;Third-party charges&rdquo;, after your services.</p>
               </div>
             )}
           </div>

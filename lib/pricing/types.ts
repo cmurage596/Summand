@@ -46,17 +46,13 @@ export interface FixedItem {
 }
 
 /**
- * A third-party charge passed on to the client (hosting, domain, email, APIs), in home currency.
+ * A third-party charge passed on to the client (hosting, domain), in home currency.
  * Entered by hand from the provider's bill; printed in its own section, apart from your services.
  */
 export interface CostItem {
   id: string;
   kind: "cost";
   description: string;
-  /** Who bills it, e.g. "Vercel", "Supabase", "Safaricom". Printed next to the description. */
-  provider?: string;
-  /** What the charge covers, e.g. "Nov 2026" or "1 year". */
-  period?: string;
   amount: number;
   markupPct: number;
 }

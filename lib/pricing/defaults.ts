@@ -58,20 +58,8 @@ export const PROJECT_FLOORS_KES = [
   { label: "Mobile app", amount: 150000 },
 ];
 
-/**
- * Common third-party charges. Amounts are left for you to fill in from the provider's bill,
- * since they change with the plan, the exchange rate and the provider's pricing.
- */
-export const THIRD_PARTY_PRESETS: { provider: string; description: string; period: string }[] = [
-  { provider: "Vercel", description: "Hosting (Pro plan)", period: "per month" },
-  { provider: "Supabase", description: "Database and auth (Pro plan)", period: "per month" },
-  { provider: "Cloudflare", description: "DNS, CDN and protection", period: "per month" },
-  { provider: "Domain registrar", description: "Domain name renewal", period: "1 year" },
-  { provider: "Google Workspace", description: "Business email", period: "per user per month" },
-  { provider: "Safaricom", description: "M-Pesa Daraja API / Till setup", period: "one-off" },
-  { provider: "Resend", description: "Transactional email", period: "per month" },
-  { provider: "Other", description: "", period: "" },
-];
+/** Third-party charges you pass on to the client. The amount comes from the provider's bill. */
+export const THIRD_PARTY_PRESETS = ["Hosting", "Domain"];
 
 /** Starting point inferred from the user's repos (Next.js, Astro, serverless work): upper mid-level. */
 export const DEFAULT_SETTINGS: PricingSettings = {

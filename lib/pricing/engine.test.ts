@@ -70,7 +70,7 @@ describe("priceWorkItem", () => {
 });
 
 describe("priceInvoice", () => {
-  it("totals work, fixed items and pass-through costs, then discount, tax and deposit", () => {
+  it("totals services and third-party charges separately, then discount, tax and deposit", () => {
     const totals = priceInvoice(
       invoice({
         items: [
@@ -83,11 +83,15 @@ describe("priceInvoice", () => {
       }),
       noBuffer,
     );
-    expect(totals.subtotal).toBe(20000 + 5000 + 1650);
-    expect(totals.discount).toBe(2665);
-    expect(totals.tax).toBe(3837.6);
-    expect(totals.total).toBe(27822.6);
-    expect(totals.deposit).toBe(13911.3);
-    expect(totals.balance).toBe(13911.3);
+    expect(totals.servicesSubtotal).toBe(25000);
+    expect(totals.thirdPartySubtotal).toBe(1650);
+    expect(totals.subtotal).toBe(26650);
+    // Discount and tax touch only the services; the domain is passed on as entered.
+    expect(totals.discount).toBe(2500);
+    expect(totals.tax).toBe(3600);
+    expect(totals.total).toBe(25000 - 2500 + 3600 + 1650);
+    expect(totals.deposit).toBe(13875);
+    expect(totals.balance).toBe(13875);
+    expect(totals.thirdParty.map((l) => l.item.id)).toEqual(["c"]);
   });
 });

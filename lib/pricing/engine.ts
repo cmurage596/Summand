@@ -23,6 +23,12 @@ export interface PricedLine {
 
 export interface InvoiceTotals {
   lines: PricedLine[];
+  /** Your work and fixed items. Discount and tax apply to these. */
+  services: PricedLine[];
+  servicesSubtotal: number;
+  /** Third-party charges passed on at the entered amount; the provider's own tax is already in it. */
+  thirdParty: PricedLine[];
+  thirdPartySubtotal: number;
   subtotal: number;
   discount: number;
   tax: number;
@@ -81,10 +87,28 @@ export function priceLine(item: LineItem, settings: PricingSettings, invoice: In
 export function priceInvoice(invoice: Invoice, settings: PricingSettings): InvoiceTotals {
   const c = invoice.currency;
   const lines = invoice.items.map((item) => priceLine(item, settings, invoice));
-  const subtotal = roundMoney(lines.reduce((sum, l) => sum + l.amount, 0), c);
-  const discount = roundMoney((subtotal * invoice.discountPct) / 100, c);
-  const tax = roundMoney(((subtotal - discount) * invoice.taxPct) / 100, c);
-  const total = roundMoney(subtotal - discount + tax, c);
+  const sum = (ls: PricedLine[]) => roundMoney(ls.reduce((acc, l) => acc + l.amount, 0), c);
+  const services = lines.filter((l) => l.item.kind !== "cost");
+  const thirdParty = lines.filter((l) => l.item.kind === "cost");
+  const servicesSubtotal = sum(services);
+  const thirdPartySubtotal = sum(thirdParty);
+  const subtotal = roundMoney(servicesSubtotal + thirdPartySubtotal, c);
+  // Discount and tax are yours to give and charge, so they touch only your services.
+  const discount = roundMoney((servicesSubtotal * invoice.discountPct) / 100, c);
+  const tax = roundMoney(((servicesSubtotal - discount) * invoice.taxPct) / 100, c);
+  const total = roundMoney(servicesSubtotal - discount + tax + thirdPartySubtotal, c);
   const deposit = roundMoney((total * invoice.depositPct) / 100, c);
-  return { lines, subtotal, discount, tax, total, deposit, balance: roundMoney(total - deposit, c) };
+  return {
+    lines,
+    services,
+    servicesSubtotal,
+    thirdParty,
+    thirdPartySubtotal,
+    subtotal,
+    discount,
+    tax,
+    total,
+    deposit,
+    balance: roundMoney(total - deposit, c),
+  };
 }

@@ -5,7 +5,7 @@ import { useAppState } from "./AppState";
 import { GitHubImport } from "./GitHubImport";
 import { currencyName, fetchFxRate, listCurrencies } from "@/lib/currency";
 import { LABELS, PROJECT_FLOORS_KES } from "@/lib/pricing/defaults";
-import type { ClientType, Invoice, LineItem, WorkItem } from "@/lib/pricing/types";
+import type { ClientType, DocumentStatus, Invoice, LineItem, WorkItem } from "@/lib/pricing/types";
 import { newId } from "@/lib/storage";
 
 function Select<T extends string>({ value, options, onChange }: { value: T; options: Record<T, string>; onChange: (v: T) => void }) {
@@ -22,10 +22,39 @@ function Select<T extends string>({ value, options, onChange }: { value: T; opti
 
 const num = (v: string) => (v === "" ? 0 : Number(v));
 
+export const STATUS_LABELS: Record<DocumentStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  accepted: "Accepted",
+  paid: "Paid",
+  void: "Void",
+};
+
 export function InvoiceEditor() {
-  const { invoice, pricing, profile, update } = useAppState();
+  const { invoice, pricing, profile, clients, update, saveClient } = useAppState();
   const currencies = useMemo(listCurrencies, []);
   const [fxStatus, setFxStatus] = useState("");
+  const [clientStatus, setClientStatus] = useState("");
+  const isQuote = invoice.kind === "quote";
+  const linked = clients.find((c) => c.id === invoice.clientId);
+  const clientChanged =
+    !linked || linked.name !== invoice.client.name || linked.email !== invoice.client.email || linked.address !== invoice.client.address || linked.type !== invoice.client.type;
+
+  function pickClient(id: string) {
+    const c = clients.find((x) => x.id === id);
+    if (c) set({ clientId: c.id, client: { name: c.name, email: c.email, address: c.address, type: c.type } });
+    setClientStatus("");
+  }
+
+  async function keepClient() {
+    try {
+      const saved = await saveClient({ ...invoice.client, id: invoice.clientId });
+      update((s) => ({ ...s, invoice: { ...s.invoice, clientId: saved.id } }));
+      setClientStatus(linked ? "Client updated." : "Added to your clients.");
+    } catch {
+      setClientStatus("Couldn't save the client.");
+    }
+  }
 
   const set = (patch: Partial<Invoice>) => update((s) => ({ ...s, invoice: { ...s.invoice, ...patch } }));
   const setItem = (id: string, patch: Partial<LineItem>) =>
@@ -54,8 +83,12 @@ export function InvoiceEditor() {
     <div className="space-y-4">
       <section className="card grid grid-cols-2 gap-3">
         <div>
-          <label className="label">Invoice number</label>
+          <label className="label">{isQuote ? "Quote" : "Invoice"} number</label>
           <input className="field" value={invoice.number} onChange={(e) => set({ number: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">Status</label>
+          <Select<DocumentStatus> value={invoice.status} options={STATUS_LABELS} onChange={(status) => set({ status })} />
         </div>
         <div>
           <label className="label">Currency</label>
@@ -72,7 +105,7 @@ export function InvoiceEditor() {
           <input type="date" className="field" value={invoice.issueDate} onChange={(e) => set({ issueDate: e.target.value })} />
         </div>
         <div>
-          <label className="label">Due date</label>
+          <label className="label">{isQuote ? "Valid until" : "Due date"}</label>
           <input type="date" className="field" value={invoice.dueDate} onChange={(e) => set({ dueDate: e.target.value })} />
         </div>
         {invoice.currency !== pricing.homeCurrency && (
@@ -87,7 +120,27 @@ export function InvoiceEditor() {
       </section>
 
       <section className="card grid grid-cols-2 gap-3">
-        <h2 className="col-span-2 text-sm font-semibold">Client</h2>
+        <div className="col-span-2 flex flex-wrap items-center gap-2">
+          <h2 className="mr-auto text-sm font-semibold">Client</h2>
+          {clients.length > 0 && (
+            <select className="field w-auto" value="" onChange={(e) => pickClient(e.target.value)}>
+              <option value="" disabled>
+                Saved clients…
+              </option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {invoice.client.name.trim() && clientChanged && (
+            <button className="btn" onClick={keepClient}>
+              {linked ? "Update saved client" : "Save client"}
+            </button>
+          )}
+        </div>
+        {clientStatus && <p className="col-span-2 text-xs text-muted">{clientStatus}</p>}
         <div>
           <label className="label">Name</label>
           <input className="field" value={invoice.client.name} onChange={(e) => set({ client: { ...invoice.client, name: e.target.value } })} />

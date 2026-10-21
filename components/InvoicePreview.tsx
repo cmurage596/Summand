@@ -29,7 +29,7 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
       <article className="print-sheet card space-y-6 p-8 text-sm shadow-sm">
         <header className="flex justify-between gap-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Invoice</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{invoice.kind === "quote" ? "Quote" : "Invoice"}</h1>
             <p className="text-muted">{invoice.number}</p>
           </div>
           <div className="text-right">
@@ -54,7 +54,7 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
               {invoice.issueDate}
             </p>
             <p>
-              <span className="text-muted">Due </span>
+              <span className="text-muted">{invoice.kind === "quote" ? "Valid until " : "Due "}</span>
               {invoice.dueDate}
             </p>
           </div>

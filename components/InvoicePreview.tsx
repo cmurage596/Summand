@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppState } from "./AppState";
+import { BRAND } from "@/lib/brand";
 import { formatMoney } from "@/lib/currency";
 import { priceInvoice, type PricedLine } from "@/lib/pricing/engine";
 
@@ -109,6 +110,12 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
             )}
           </footer>
         )}
+        <p className="border-t border-line pt-3 text-center text-[11px] tracking-wide text-muted">
+          {BRAND.name} by{" "}
+          <a href={BRAND.url} className="text-muted">
+            {BRAND.by}
+          </a>
+        </p>
       </article>
 
       {showBreakdown && (

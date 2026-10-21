@@ -8,7 +8,7 @@ Each work line is priced as:
 hours × (1 + buffer) × hourly rate × level of work × stack × commitment × client type
 ```
 
-and never below the market floor you set for that kind of job. Fixed items (CMS setup, a retainer month) and pass-through costs (domains, hosting, APIs) sit beside the work lines. Discount, tax and a deposit split come last.
+and never below the market floor you set for that kind of job. Fixed items (CMS setup, a retainer month) sit beside the work lines as services. Third-party charges (hosting, domains, email, APIs) are entered by hand from the provider's bill, with presets for Vercel, Supabase, Cloudflare and others, and print in their own section with their own subtotal. Discount and tax apply to your services only; third-party charges are passed on as entered. The deposit split comes last.
 
 The defaults come from research on what Kenyan developers charge (October 2026), and every number is editable in Settings.
 

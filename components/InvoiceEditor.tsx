@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useAppState } from "./AppState";
 import { GitHubImport } from "./GitHubImport";
 import { currencyName, fetchFxRate, listCurrencies } from "@/lib/currency";
-import { LABELS, PROJECT_FLOORS_KES } from "@/lib/pricing/defaults";
+import { LABELS, PROJECT_FLOORS_KES, THIRD_PARTY_PRESETS } from "@/lib/pricing/defaults";
 import type { ClientType, DocumentStatus, Invoice, LineItem, WorkItem } from "@/lib/pricing/types";
 import { newId } from "@/lib/storage";
 
@@ -168,16 +168,31 @@ export function InvoiceEditor() {
           <button className="btn" onClick={() => addItem({ id: newId(), kind: "fixed", description: "", quantity: 1, unitPrice: 5000 })}>
             + Fixed item
           </button>
-          <button className="btn" onClick={() => addItem({ id: newId(), kind: "cost", description: "", amount: 1500, markupPct: 0 })}>
-            + Pass-through cost
-          </button>
+          <select
+            className="field w-auto"
+            value=""
+            aria-label="Add a third-party charge"
+            onChange={(e) => {
+              const preset = THIRD_PARTY_PRESETS[Number(e.target.value)];
+              if (preset) addItem({ id: newId(), kind: "cost", description: preset.description, provider: preset.provider === "Other" ? "" : preset.provider, period: preset.period, amount: 0, markupPct: 0 });
+            }}
+          >
+            <option value="" disabled>
+              + Third-party charge…
+            </option>
+            {THIRD_PARTY_PRESETS.map((p, i) => (
+              <option key={p.provider} value={i}>
+                {p.provider === "Other" ? "Other (blank)" : `${p.provider}: ${p.description}`}
+              </option>
+            ))}
+          </select>
         </div>
         <GitHubImport token={profile.githubToken} onImport={addWork} />
-        {invoice.items.length === 0 && <p className="text-sm text-muted">No items yet. Add work, or import effort from a GitHub repo.</p>}
+        {invoice.items.length === 0 && <p className="text-sm text-muted">No items yet. Add work, import effort from a GitHub repo, or add a third-party charge such as hosting.</p>}
         {invoice.items.map((it) => (
           <div key={it.id} className="space-y-2 rounded-md border border-line p-3">
             <div className="flex items-center gap-2">
-              <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">{it.kind === "cost" ? "cost" : it.kind}</span>
+              <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">{it.kind === "cost" ? "third-party" : it.kind}</span>
               <input
                 className="field"
                 placeholder="Description"
@@ -240,15 +255,24 @@ export function InvoiceEditor() {
               </div>
             )}
             {it.kind === "cost" && (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 <div>
-                  <label className="label">Cost ({pricing.homeCurrency})</label>
-                  <input type="number" min="0" className="field" value={it.amount} onChange={(e) => setItem(it.id, { amount: num(e.target.value) })} />
+                  <label className="label">Provider</label>
+                  <input className="field" placeholder="Vercel" value={it.provider ?? ""} onChange={(e) => setItem(it.id, { provider: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label">Period</label>
+                  <input className="field" placeholder="Nov 2026" value={it.period ?? ""} onChange={(e) => setItem(it.id, { period: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label">Amount from the bill ({pricing.homeCurrency})</label>
+                  <input type="number" min="0" step="any" className="field" value={it.amount} onChange={(e) => setItem(it.id, { amount: num(e.target.value) })} />
                 </div>
                 <div>
                   <label className="label">Handling markup %</label>
                   <input type="number" min="0" className="field" value={it.markupPct} onChange={(e) => setItem(it.id, { markupPct: num(e.target.value) })} />
                 </div>
+                <p className="col-span-full text-xs text-muted">Printed under &ldquo;Third-party charges&rdquo;, after your services. Discount and tax don&apos;t apply to it.</p>
               </div>
             )}
           </div>

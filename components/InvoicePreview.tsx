@@ -10,7 +10,7 @@ const x = (n: number) => `×${n.toFixed(2).replace(/\.?0+$/, "")}`;
 function lineDetail(line: PricedLine, currency: string): string {
   const it = line.item;
   if (it.kind === "fixed") return it.quantity === 1 ? "" : `${it.quantity} × ${formatMoney(line.amount / it.quantity, currency)}`;
-  if (it.kind === "cost") return "Third-party cost";
+  if (it.kind === "cost") return [it.provider, it.period].filter(Boolean).join(" · ");
   return "";
 }
 
@@ -61,30 +61,40 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
           </div>
         </section>
 
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-line text-left text-xs text-muted">
-              <th className="py-2 font-medium">Description</th>
-              <th className="py-2 text-right font-medium">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {totals.lines.map((line) => (
-              <tr key={line.item.id} className="border-b border-line align-top">
-                <td className="py-2">
-                  <p>{line.item.description || "Untitled item"}</p>
-                  {lineDetail(line, c) && <p className="text-xs text-muted">{lineDetail(line, c)}</p>}
-                </td>
-                <td className="py-2 text-right tabular-nums">{money(line.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <LineTable
+          title={totals.thirdParty.length ? "Services" : undefined}
+          lines={totals.services}
+          money={money}
+          currency={c}
+          subtotal={totals.thirdParty.length ? totals.servicesSubtotal : undefined}
+          empty="No services on this document."
+        />
+        {totals.thirdParty.length > 0 && (
+          <LineTable
+            title="Third-party charges"
+            note="Billed by the providers below and passed on at cost. Not subject to the discount or tax above."
+            lines={totals.thirdParty}
+            money={money}
+            currency={c}
+            subtotal={totals.thirdPartySubtotal}
+          />
+        )}
 
         <section className="ml-auto w-full max-w-xs space-y-1 tabular-nums">
-          <Row label="Subtotal" value={money(totals.subtotal)} />
-          {totals.discount > 0 && <Row label={`Discount (${invoice.discountPct}%)`} value={`−${money(totals.discount)}`} />}
-          {totals.tax > 0 && <Row label={`${invoice.taxLabel} (${invoice.taxPct}%)`} value={money(totals.tax)} />}
+          {totals.thirdParty.length ? (
+            <>
+              <Row label="Services" value={money(totals.servicesSubtotal)} />
+              {totals.discount > 0 && <Row label={`Discount (${invoice.discountPct}%)`} value={`−${money(totals.discount)}`} />}
+              {totals.tax > 0 && <Row label={`${invoice.taxLabel} (${invoice.taxPct}%)`} value={money(totals.tax)} />}
+              <Row label="Third-party charges" value={money(totals.thirdPartySubtotal)} />
+            </>
+          ) : (
+            <>
+              <Row label="Subtotal" value={money(totals.subtotal)} />
+              {totals.discount > 0 && <Row label={`Discount (${invoice.discountPct}%)`} value={`−${money(totals.discount)}`} />}
+              {totals.tax > 0 && <Row label={`${invoice.taxLabel} (${invoice.taxPct}%)`} value={money(totals.tax)} />}
+            </>
+          )}
           <Row label="Total" value={money(totals.total)} strong />
           {invoice.depositPct > 0 && (
             <>
@@ -145,6 +155,63 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
         </aside>
       )}
     </div>
+  );
+}
+
+function LineTable({
+  title,
+  note,
+  lines,
+  money,
+  currency,
+  subtotal,
+  empty,
+}: {
+  title?: string;
+  note?: string;
+  lines: PricedLine[];
+  money: (n: number) => string;
+  currency: string;
+  subtotal?: number;
+  empty?: string;
+}) {
+  return (
+    <section className="space-y-1">
+      {title && <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</h2>}
+      {note && <p className="text-xs text-muted">{note}</p>}
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-line text-left text-xs text-muted">
+            <th className="py-2 font-medium">Description</th>
+            <th className="py-2 text-right font-medium">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.length === 0 && empty && (
+            <tr>
+              <td colSpan={2} className="py-2 text-xs text-muted">
+                {empty}
+              </td>
+            </tr>
+          )}
+          {lines.map((line) => (
+            <tr key={line.item.id} className="border-b border-line align-top">
+              <td className="py-2">
+                <p>{line.item.description || "Untitled item"}</p>
+                {lineDetail(line, currency) && <p className="text-xs text-muted">{lineDetail(line, currency)}</p>}
+              </td>
+              <td className="py-2 text-right tabular-nums">{money(line.amount)}</td>
+            </tr>
+          ))}
+          {subtotal !== undefined && lines.length > 0 && (
+            <tr className="text-xs text-muted">
+              <td className="py-1 text-right">Subtotal</td>
+              <td className="py-1 text-right tabular-nums">{money(subtotal)}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

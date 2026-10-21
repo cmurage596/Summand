@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { BRAND } from "@/lib/brand";
 import { getSupabase } from "@/lib/supabase";
 
 type Mode = "signin" | "signup" | "link";
@@ -47,8 +48,10 @@ export function SignIn() {
   return (
     <div className="mx-auto mt-16 max-w-sm space-y-4 px-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Quotient</h1>
-        <p className="text-sm text-muted">Quotes and invoices priced by the work.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{BRAND.name}</h1>
+        <p className="text-sm text-muted">
+          by {BRAND.by}. Quotes and invoices priced by the work.
+        </p>
       </div>
       <form className="card space-y-3" onSubmit={submit}>
         <div className="flex gap-1">

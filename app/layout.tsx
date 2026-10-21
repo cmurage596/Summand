@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountBar } from "@/components/AccountBar";
 import { AppStateProvider } from "@/components/AppState";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Quotient",
-  description: "Invoices priced by the work: level, tools, time and commitment.",
+  title: BRAND.tagline,
+  description: "Quotes and invoices priced by the work: level, tools, time and commitment.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="no-print border-b border-line bg-surface">
             <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
               <Link href="/" className="text-lg font-semibold tracking-tight">
-                Quotient
+                {BRAND.name} <span className="text-xs font-normal text-muted">by {BRAND.by}</span>
               </Link>
               <Link href="/" className="text-sm text-muted hover:text-ink">
                 Editor

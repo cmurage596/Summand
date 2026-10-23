@@ -42,6 +42,17 @@ describe("themes", () => {
     expect(isModeId("dim")).toBe(false);
   });
 
+  it("draws the browser tab icon like the logo, in Lamu's light colours", () => {
+    const icon = readFileSync(new URL("../app/icon.svg", import.meta.url), "utf8");
+    const logo = readFileSync(new URL("../components/Logo.tsx", import.meta.url), "utf8");
+    const sigma = logo.match(/d="(M20[^"]+)"/)?.[1];
+    expect(sigma).toBeTruthy();
+    expect(icon).toContain(sigma);
+    const lamu = colourBlocks.find(([s]) => s.startsWith(":root"))![0];
+    const value = (name: string) => css.slice(css.indexOf(lamu)).match(new RegExp(`${name}:\\s*(#[0-9a-f]+)`))![1];
+    for (const name of ["--q-accent", "--q-accent-2"]) expect(icon).toContain(value(name));
+  });
+
   it("makes Lamu the default, following the device for light or dark", () => {
     expect(DEFAULT_THEME).toBe("lamu");
     expect(DEFAULT_MODE).toBe("auto");

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BRAND } from "@/lib/brand";
+import { Logo } from "./Logo";
 import { getSupabase } from "@/lib/supabase";
 
 type Mode = "signin" | "signup" | "link";
@@ -48,7 +49,9 @@ export function SignIn() {
   return (
     <div className="mx-auto mt-16 max-w-sm space-y-4 px-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{BRAND.name}</h1>
+        <h1 className="mb-2 text-ink">
+          <Logo markClass="h-10 w-10" wordClass="h-7" />
+        </h1>
         <p className="text-sm text-muted">
           by {BRAND.by}. Quotes and invoices priced by the work.
         </p>

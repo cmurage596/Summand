@@ -2,6 +2,7 @@
 
 import { useAppState } from "./AppState";
 import { BRAND } from "@/lib/brand";
+import { Logo } from "./Logo";
 import { formatMoney } from "@/lib/currency";
 import { priceInvoice, type PricedLine } from "@/lib/pricing/engine";
 
@@ -120,10 +121,11 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
             )}
           </footer>
         )}
-        <p className="border-t border-line pt-3 text-center text-[11px] tracking-wide text-muted">
-          {BRAND.name} by{" "}
+        {/* Grey, so it never competes with your own name on the page. */}
+        <p className="flex items-end justify-center gap-1.5 border-t border-line pt-3 text-[11px] leading-none tracking-wide text-muted">
+          <Logo markClass="h-3.5 w-3.5" wordClass="h-2.5" mono />
           <a href={BRAND.url} className="text-muted">
-            {BRAND.by}
+            by {BRAND.by}
           </a>
         </p>
       </article>

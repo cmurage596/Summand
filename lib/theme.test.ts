@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, isThemeId, THEME_KEY, THEME_SCRIPT, THEMES } from "./theme";
+import { DEFAULT_THEME, isThemeId, nextTheme, THEME_KEY, THEME_SCRIPT, THEMES } from "./theme";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -19,9 +19,16 @@ describe("themes", () => {
 
   it("only accepts known theme ids", () => {
     expect(isThemeId(DEFAULT_THEME)).toBe(true);
-    expect(isThemeId("lamu")).toBe(true);
+    expect(isThemeId("vinyl")).toBe(true);
     expect(isThemeId("neon")).toBe(false);
     expect(isThemeId(null)).toBe(false);
+  });
+
+  it("makes Lamu the default and cycles through every theme", () => {
+    expect(DEFAULT_THEME).toBe("lamu");
+    expect(css).toMatch(/:root,\s*\[data-theme="lamu"\]/);
+    expect(nextTheme("lamu")).toBe("vinyl");
+    expect(nextTheme("vinyl")).toBe("lamu");
   });
 
   it("applies a saved theme before paint and ignores unknown values", () => {
@@ -31,7 +38,7 @@ describe("themes", () => {
       new Function("localStorage", "document", THEME_SCRIPT)(localStorage, { documentElement: root });
       return root.dataset.theme;
     };
-    expect(run("lamu")).toBe("lamu");
+    expect(run("vinyl")).toBe("vinyl");
     expect(run("neon")).toBeUndefined();
     expect(run(null)).toBeUndefined();
   });

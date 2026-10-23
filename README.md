@@ -1,4 +1,4 @@
-# Quotient
+# Summand
 
 Invoices priced by the work itself: your level, the tools used, the time taken and the commitment the client needs.
 
@@ -31,7 +31,7 @@ npm run build
 - **Two colour themes.** Lamu (ocean blue, seafoam, coral on shell white; the default) and Vinyl (oxblood, mustard, olive on cream), each with a dark version. Light, Dark or Auto (follows the phone or computer setting, the default) sits next to them. Both are switched from the account menu (your initial, top right) or in Settings and remembered per browser. Printed quotes and invoices always stay light.
 - **Quotes and invoices, saved.** Every quote and invoice is kept (with status: draft, sent, accepted, paid, void), clients can be saved and reused, and a quote turns into an invoice in one click.
 - **Accounts on Supabase.** With Supabase keys set, you sign in (password or emailed link) and everything is stored in Postgres, protected by row-level security so each account sees only its own data. Setup steps: [docs/SUPABASE.md](docs/SUPABASE.md).
-- **Works without a backend.** Leave the keys out and Quotient runs browser-only, saving to localStorage. Data saved that way (including from v1) can be copied into an account after signing in.
+- **Works without a backend.** Leave the keys out and Summand runs browser-only, saving to localStorage. Data saved that way (including from v1) can be copied into an account after signing in.
 
 ## Where things live
 

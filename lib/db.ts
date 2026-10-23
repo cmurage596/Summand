@@ -155,7 +155,7 @@ export function documentToRow(doc: Invoice): DocumentRow {
 
 /**
  * Fills in fields that documents saved by older versions lack, and gives them database-safe ids.
- * Quotient v1 stored one invoice with an 8-character id and no kind or status.
+ * Summand v1 stored one invoice with an 8-character id and no kind or status.
  */
 export function normalizeDocument(doc: Partial<Invoice> & Pick<Invoice, "id">, makeId: () => string): Invoice {
   const base: Invoice = {

@@ -1,12 +1,12 @@
 # Setting up Supabase
 
-Quotient keeps your settings, clients, quotes and invoices in Supabase (Postgres) and uses Supabase Auth for sign-in. Every table has row-level security, so each account only ever sees its own rows. Without Supabase keys the app still runs, saving to the browser instead.
+Summand keeps your settings, clients, quotes and invoices in Supabase (Postgres) and uses Supabase Auth for sign-in. Every table has row-level security, so each account only ever sees its own rows. Without Supabase keys the app still runs, saving to the browser instead.
 
 ## 1. Create the account and project (about 5 minutes, free)
 
 1. Go to [supabase.com](https://supabase.com) and click **Start your project**. Sign up with GitHub (quickest) or email.
 2. Create an organization when asked (your name is fine, Free plan).
-3. Click **New project**. Name it `quotient`, set a strong database password (save it in your password manager; Quotient doesn't need it), and pick the region closest to you and your users (for Kenya, Frankfurt or Mumbai are usually the nearest on the list). Click **Create new project** and wait a minute or two.
+3. Click **New project**. Name it `summand`, set a strong database password (save it in your password manager; Summand doesn't need it), and pick the region closest to you and your users (for Kenya, Frankfurt or Mumbai are usually the nearest on the list). Click **Create new project** and wait a minute or two.
 
 ## 2. Create the tables
 
@@ -34,7 +34,7 @@ Quotient keeps your settings, clients, quotes and invoices in Supabase (Postgres
 
 In **Authentication → URL Configuration**:
 
-- **Site URL**: your live address, for example `https://quotient.vercel.app` (use `http://localhost:3000` until it's deployed).
+- **Site URL**: your live address, for example `https://summand.vercel.app` (use `http://localhost:3000` until it's deployed).
 - **Redirect URLs**: add `http://localhost:3000/**` and your Vercel address with `/**`.
 
 Confirmation and sign-in-link emails send people back to these addresses.

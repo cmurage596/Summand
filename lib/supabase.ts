@@ -7,7 +7,7 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT
 
 let client: SupabaseClient | null | undefined;
 
-/** The Supabase client, or null when the env vars are missing and Quotient runs browser-only. */
+/** The Supabase client, or null when the env vars are missing and Summand runs browser-only. */
 export function getSupabase(): SupabaseClient | null {
   if (client === undefined) client = url && key ? createClient(url, key) : null;
   return client;

@@ -43,7 +43,7 @@ export default function SettingsPage() {
         <div>
           <h2 className="text-sm font-semibold">Colour theme</h2>
           <p className="text-xs text-muted">
-            Changes how Quotient looks. Auto follows your phone or computer&apos;s light or dark setting. Printed quotes and invoices
+            Changes how Summand looks. Auto follows your phone or computer&apos;s light or dark setting. Printed quotes and invoices
             always stay light. Remembered in this browser.
           </p>
         </div>

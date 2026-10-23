@@ -1,0 +1,41 @@
+// Colour themes. The colours themselves live in app/globals.css under [data-theme="<id>"].
+
+export const THEMES = [
+  { id: "vinyl", name: "Vinyl", description: "Oxblood, mustard and olive on cream, like an old LP sleeve." },
+  { id: "lamu", name: "Lamu", description: "Indian Ocean blue, seafoam and coral on shell white." },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]["id"];
+
+export const DEFAULT_THEME: ThemeId = "vinyl";
+
+/** Kept per browser, like the GitHub token. */
+export const THEME_KEY = "quotient:theme";
+
+export function isThemeId(value: unknown): value is ThemeId {
+  return THEMES.some((t) => t.id === value);
+}
+
+/**
+ * Runs in <head> before the page paints, so a saved theme never flashes the default first.
+ * Plain ES5 with no imports, since it is inlined as a string.
+ */
+export const THEME_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`;
+
+export function savedTheme(): ThemeId {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return isThemeId(t) ? t : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
+export function applyTheme(id: ThemeId): void {
+  document.documentElement.dataset.theme = id;
+  try {
+    localStorage.setItem(THEME_KEY, id);
+  } catch {
+    // Storage can be unavailable (private mode); the theme still applies for this visit.
+  }
+}

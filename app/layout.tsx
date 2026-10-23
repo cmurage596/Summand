@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AccountBar } from "@/components/AccountBar";
 import { AppStateProvider } from "@/components/AppState";
 import { BRAND } from "@/lib/brand";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,12 +13,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script sets data-theme on <html> before React loads, so React must not treat it as a mismatch.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <AppStateProvider>
-          <header className="no-print border-b border-line bg-surface">
+          <header className="no-print border-b-[3px] border-accent-2 bg-surface">
             <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-              <Link href="/" className="text-lg font-semibold tracking-tight">
+              <Link href="/" className="text-lg font-semibold tracking-tight text-accent">
                 {BRAND.name} <span className="text-xs font-normal text-muted">by {BRAND.by}</span>
               </Link>
               <Link href="/" className="text-sm text-muted hover:text-ink">

@@ -28,7 +28,7 @@ npm run build
 - **GitHub effort import.** Point it at a repo (and optionally a date range) and it estimates hours from commit timestamps, suggests the level of work and stack from `package.json` and the file tree, and lets you leave out other people's commits. Private repos need a read-only fine-grained token in Settings.
 - **Private breakdown.** Next to the invoice you see how each factor moved the price and whether the market floor kicked in. It never prints.
 - **Print / save as PDF** through the browser's print dialog.
-- **Two colour themes.** Lamu (ocean blue, seafoam, coral on shell white; the default) and Vinyl (oxblood, mustard, olive on cream), switched from the account menu (your initial, top right) or in Settings, and remembered per browser.
+- **Two colour themes.** Lamu (ocean blue, seafoam, coral on shell white; the default) and Vinyl (oxblood, mustard, olive on cream), each with a dark version. Light, Dark or Auto (follows the phone or computer setting, the default) sits next to them. Both are switched from the account menu (your initial, top right) or in Settings and remembered per browser. Printed quotes and invoices always stay light.
 - **Quotes and invoices, saved.** Every quote and invoice is kept (with status: draft, sent, accepted, paid, void), clients can be saved and reused, and a quote turns into an invoice in one click.
 - **Accounts on Supabase.** With Supabase keys set, you sign in (password or emailed link) and everything is stored in Postgres, protected by row-level security so each account sees only its own data. Setup steps: [docs/SUPABASE.md](docs/SUPABASE.md).
 - **Works without a backend.** Leave the keys out and Quotient runs browser-only, saving to localStorage. Data saved that way (including from v1) can be copied into an account after signing in.
@@ -47,7 +47,7 @@ npm run build
 | Supabase client (null when keys are missing) | `lib/supabase.ts` |
 | Database schema and row-level security | `supabase/migrations/` |
 | Invoice editor, preview, GitHub import | `components/` |
-| Colour themes (ids in `lib/theme.ts`, colours in `app/globals.css`) | `lib/theme.ts` |
+| Colour themes and light/dark mode (ids in `lib/theme.ts`, colours in `app/globals.css`) | `lib/theme.ts` |
 | Pages | `app/` |
 
 The pricing engine has no UI or browser dependencies, so it can move to a server or API unchanged. Prices are worked out in the app; the database stores the inputs (hours, factors, rates), not the totals.

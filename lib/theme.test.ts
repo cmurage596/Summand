@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, isThemeId, nextTheme, THEME_KEY, THEME_SCRIPT, THEMES } from "./theme";
+import { DEFAULT_THEME, isThemeId, THEME_KEY, THEME_SCRIPT, THEMES } from "./theme";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -24,11 +24,9 @@ describe("themes", () => {
     expect(isThemeId(null)).toBe(false);
   });
 
-  it("makes Lamu the default and cycles through every theme", () => {
+  it("makes Lamu the default", () => {
     expect(DEFAULT_THEME).toBe("lamu");
     expect(css).toMatch(/:root,\s*\[data-theme="lamu"\]/);
-    expect(nextTheme("lamu")).toBe("vinyl");
-    expect(nextTheme("vinyl")).toBe("lamu");
   });
 
   it("applies a saved theme before paint and ignores unknown values", () => {

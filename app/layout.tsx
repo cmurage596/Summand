@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountBar } from "@/components/AccountBar";
 import { AppStateProvider } from "@/components/AppState";
-import { ThemeToggle } from "@/components/ThemePicker";
 import { BRAND } from "@/lib/brand";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -32,13 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/documents" className="text-sm text-muted hover:text-ink">
                 Quotes &amp; invoices
               </Link>
-              <Link href="/settings" className="text-sm text-muted hover:text-ink">
-                Settings
-              </Link>
-              <div className="ml-auto flex items-center gap-3">
-                <AccountBar />
-                <ThemeToggle />
-              </div>
+              <AccountBar />
             </nav>
           </header>
           <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>

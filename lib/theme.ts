@@ -31,12 +31,6 @@ export function currentTheme(): ThemeId {
   return isThemeId(t) ? t : DEFAULT_THEME;
 }
 
-/** The theme after `id` in THEMES, wrapping round. */
-export function nextTheme(id: ThemeId): ThemeId {
-  const i = THEMES.findIndex((t) => t.id === id);
-  return THEMES[(i + 1) % THEMES.length].id;
-}
-
 export function applyTheme(id: ThemeId): void {
   document.documentElement.dataset.theme = id;
   try {

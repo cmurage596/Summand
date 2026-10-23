@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { applyTheme, currentTheme, DEFAULT_THEME, nextTheme, THEME_EVENT, THEMES, type ThemeId } from "@/lib/theme";
+import { applyTheme, currentTheme, DEFAULT_THEME, THEME_EVENT, THEMES, type ThemeId } from "@/lib/theme";
 
 function subscribe(onChange: () => void) {
   window.addEventListener(THEME_EVENT, onChange);
@@ -42,26 +42,5 @@ export function ThemePicker() {
         </button>
       ))}
     </div>
-  );
-}
-
-/** Header button: shows the next theme's colours and switches to it. */
-export function ThemeToggle() {
-  const nextId = nextTheme(useTheme());
-  const next = THEMES.find((t) => t.id === nextId)!;
-  return (
-    <button
-      type="button"
-      data-theme={next.id}
-      onClick={() => applyTheme(next.id)}
-      title={`Change theme to ${next.name}`}
-      className="flex items-center gap-2 rounded-full border border-line bg-surface py-1 pr-3 pl-1.5 text-xs font-medium text-ink hover:border-accent"
-    >
-      <span className="flex overflow-hidden rounded-full border border-line" aria-hidden="true">
-        <span className="h-4 w-2 bg-accent" />
-        <span className="h-4 w-2 bg-accent-2" />
-      </span>
-      {next.name} theme
-    </button>
   );
 }

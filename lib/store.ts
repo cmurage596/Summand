@@ -38,6 +38,7 @@ export interface Store {
 }
 
 // Per-browser conveniences that are kept out of the database in both modes.
+// The "quotient:" prefix predates the rename to Summand; it stays so saved data isn't lost.
 const TOKEN_KEY = "quotient:githubToken";
 const CURRENT_KEY = "quotient:currentDocument";
 const LOCAL_KEY = "quotient:v2";
@@ -72,7 +73,7 @@ export const currentDocument = {
 
 const sortNewestFirst = (docs: Invoice[]) => [...docs].sort((a, b) => (a.issueDate < b.issueDate ? 1 : a.issueDate > b.issueDate ? -1 : 0));
 
-/** The workspace kept in this browser, upgrading what Quotient v1 saved. */
+/** The workspace kept in this browser, upgrading what Summand v1 saved. */
 export function readLocalWorkspace(): Workspace {
   const empty: Workspace = { profile: { ...DEFAULT_PROFILE }, pricing: mergePricing(undefined), documents: [], clients: [] };
   try {

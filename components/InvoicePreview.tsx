@@ -27,7 +27,8 @@ export function InvoicePreview({ showBreakdown }: { showBreakdown: boolean }) {
           Enter the exchange rate ({c} per 1 {pricing.homeCurrency}) to price this invoice in {c}.
         </p>
       )}
-      <article className="print-sheet card space-y-6 p-8 text-sm shadow-sm">
+      {/* The sheet stays light in dark mode, so it shows what the client gets. */}
+      <article data-mode="light" className="print-sheet card space-y-6 p-8 text-sm text-ink shadow-sm">
         <header className="flex justify-between gap-6">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{invoice.kind === "quote" ? "Quote" : "Invoice"}</h1>

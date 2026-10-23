@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The theme script sets data-theme on <html> before React loads, so React must not treat it as a mismatch.
+    // The theme script sets data-theme and data-mode on <html> before React loads, so React must not treat them as a mismatch.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { applyTheme, THEMES } from "@/lib/theme";
+import { applyMode, applyTheme, MODES, THEMES } from "@/lib/theme";
 import { useAppState } from "./AppState";
-import { useTheme } from "./ThemePicker";
+import { MODE_ICONS, useMode, useTheme } from "./ThemePicker";
 
 const STATUS = { idle: "", saving: "Saving…", saved: "Saved", error: "Not saved" } as const;
 
@@ -14,6 +14,7 @@ const itemClass = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left
 export function AccountBar() {
   const { mode, userEmail, profile, saveStatus, saveError, signOut } = useAppState();
   const theme = useTheme();
+  const colourMode = useMode();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -64,7 +65,7 @@ export function AccountBar() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="grid h-9 w-9 place-items-center rounded-full bg-accent text-sm font-semibold text-white ring-2 ring-accent-2 ring-offset-2 ring-offset-surface hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        className="grid h-9 w-9 place-items-center rounded-full bg-accent text-sm font-semibold text-on-accent ring-2 ring-accent-2 ring-offset-2 ring-offset-surface hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
         {initial || (
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
@@ -116,6 +117,21 @@ export function AccountBar() {
                 {theme === t.id && <span className="ml-auto text-accent" aria-hidden="true">✓</span>}
               </button>
             ))}
+            <div className="mx-2 mt-1 mb-1 flex gap-1 rounded-md bg-canvas p-1" role="group" aria-label="Light or dark">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={colourMode === m.id}
+                  onClick={() => applyMode(m.id)}
+                  className={`flex flex-1 items-center justify-center gap-1 rounded px-2 py-1.5 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${colourMode === m.id ? "bg-surface font-medium text-accent shadow-sm" : "text-muted hover:text-ink"}`}
+                >
+                  {MODE_ICONS[m.id]}
+                  {m.name}
+                </button>
+              ))}
+            </div>
           </div>
 
           {mode === "cloud" && (

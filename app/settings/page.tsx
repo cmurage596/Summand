@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAppState } from "@/components/AppState";
-import { ThemePicker } from "@/components/ThemePicker";
+import { ModePicker, ThemePicker } from "@/components/ThemePicker";
 import { currencyName, listCurrencies } from "@/lib/currency";
 import { DEFAULT_MULTIPLIERS, LABELS, LEVEL_RATES } from "@/lib/pricing/defaults";
 import type { Level, Multipliers, PricingSettings } from "@/lib/pricing/types";
@@ -42,9 +42,13 @@ export default function SettingsPage() {
       <section className="card space-y-3">
         <div>
           <h2 className="text-sm font-semibold">Colour theme</h2>
-          <p className="text-xs text-muted">Changes how Quotient looks. Remembered in this browser.</p>
+          <p className="text-xs text-muted">
+            Changes how Quotient looks. Auto follows your phone or computer&apos;s light or dark setting. Printed quotes and invoices
+            always stay light. Remembered in this browser.
+          </p>
         </div>
         <ThemePicker />
+        <ModePicker />
       </section>
 
       <section className="card grid gap-3 md:grid-cols-2">

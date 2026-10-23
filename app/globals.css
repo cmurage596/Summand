@@ -1,19 +1,51 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #16181d;
-  --color-muted: #5f6673;
-  --color-line: #e3e5ea;
-  --color-surface: #ffffff;
-  --color-canvas: #f6f7f9;
-  --color-accent: #1f5f4a;
-  --color-accent-soft: #e6f1ec;
-  --color-warn: #9a5b00;
+/* Utilities read the --q-* values where they are used, so any element with data-theme recolours its subtree. */
+@theme inline {
+  --color-ink: var(--q-ink);
+  --color-muted: var(--q-muted);
+  --color-line: var(--q-line);
+  --color-surface: var(--q-surface);
+  --color-canvas: var(--q-canvas);
+  --color-accent: var(--q-accent);
+  --color-accent-soft: var(--q-accent-soft);
+  --color-accent-2: var(--q-accent-2);
+  --color-accent-3: var(--q-accent-3);
+  --color-warn: var(--q-warn);
+}
+
+/* Themes are listed in lib/theme.ts. Vinyl is the default: oxblood, mustard and olive on cream. */
+:root,
+[data-theme="vinyl"] {
+  --q-ink: #1e1a17;
+  --q-muted: #6b5f52;
+  --q-line: #e4d6bc;
+  --q-surface: #fcf6ea;
+  --q-canvas: #f4ead5;
+  --q-accent: #7a1f2b;
+  --q-accent-soft: #f3e1dc;
+  --q-accent-2: #e3a72f;
+  --q-accent-3: #6b7a3a;
+  --q-warn: #9a5b00;
+}
+
+/* Lamu: Indian Ocean blue, seafoam and coral on shell white. */
+[data-theme="lamu"] {
+  --q-ink: #1f2630;
+  --q-muted: #5d6875;
+  --q-line: #e2e0da;
+  --q-surface: #ffffff;
+  --q-canvas: #f7f4ef;
+  --q-accent: #1d4e89;
+  --q-accent-soft: #e3edf7;
+  --q-accent-2: #8fd3c7;
+  --q-accent-3: #ef6f5e;
+  --q-warn: #a6402f;
 }
 
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
+  background: var(--q-canvas);
+  color: var(--q-ink);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 

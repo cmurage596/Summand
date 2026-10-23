@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useAppState } from "@/components/AppState";
+import { ThemePicker } from "@/components/ThemePicker";
 import { currencyName, listCurrencies } from "@/lib/currency";
 import { DEFAULT_MULTIPLIERS, LABELS, LEVEL_RATES } from "@/lib/pricing/defaults";
 import type { Level, Multipliers, PricingSettings } from "@/lib/pricing/types";
@@ -38,6 +39,14 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <section className="card space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold">Colour theme</h2>
+          <p className="text-xs text-muted">Changes how Quotient looks. Remembered in this browser.</p>
+        </div>
+        <ThemePicker />
+      </section>
+
       <section className="card grid gap-3 md:grid-cols-2">
         <h2 className="text-sm font-semibold md:col-span-2">You (printed on every invoice)</h2>
         {text("name", "Name or business name")}

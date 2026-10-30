@@ -50,6 +50,27 @@ interface Ctx extends AppState {
 
 const StateContext = createContext<Ctx | null>(null);
 
+type GatePhase = "loading" | "signedOut" | "error" | "ready";
+
+const GateContext = createContext<{ phase: GatePhase; loadError: string; retry: () => void } | null>(null);
+
+/** Sign-in gate for the editor, documents and settings. The landing page stays outside it. */
+export function AccountGate({ children }: { children: ReactNode }) {
+  const gate = useContext(GateContext);
+  if (!gate || gate.phase === "ready") return children;
+  if (gate.phase === "loading") return <p className="p-6 text-sm text-muted">Loading…</p>;
+  if (gate.phase === "signedOut") return <SignIn />;
+  return (
+    <div className="mx-auto max-w-md space-y-3 p-6 text-sm">
+      <p className="text-warn">Couldn&apos;t load your data: {gate.loadError}</p>
+      <p className="text-muted">If this is a new Supabase project, check that the SQL in supabase/migrations has been run.</p>
+      <button className="btn" onClick={gate.retry}>
+        Try again
+      </button>
+    </div>
+  );
+}
+
 const SAVE_DELAY_MS = 700;
 
 const blankState = (): AppState => ({
@@ -275,20 +296,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     },
   };
 
-  if (sb && user === undefined) return <p className="p-6 text-sm text-muted">Loading…</p>;
-  if (sb && !user) return <SignIn />;
-  if (loadError)
-    return (
-      <div className="mx-auto max-w-md space-y-3 p-6 text-sm">
-        <p className="text-warn">Couldn&apos;t load your data: {loadError}</p>
-        <p className="text-muted">If this is a new Supabase project, check that the SQL in supabase/migrations has been run.</p>
-        <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
-          Try again
-        </button>
-      </div>
-    );
+  const phase: GatePhase = sb && user === undefined ? "loading" : sb && !user ? "signedOut" : loadError ? "error" : "ready";
 
-  return <StateContext.Provider value={ctx}>{children}</StateContext.Provider>;
+  return (
+    <GateContext.Provider value={{ phase, loadError, retry: () => setAttempt((n) => n + 1) }}>
+      <StateContext.Provider value={ctx}>{children}</StateContext.Provider>
+    </GateContext.Provider>
+  );
 }
 
 export function useAppState(): Ctx {

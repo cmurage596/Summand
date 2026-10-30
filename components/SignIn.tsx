@@ -20,7 +20,7 @@ export function SignIn() {
     if (!sb) return;
     setBusy(true);
     setMessage(null);
-    const emailRedirectTo = window.location.origin;
+    const emailRedirectTo = `${window.location.origin}/editor`;
     const { data, error } =
       mode === "signin"
         ? await sb.auth.signInWithPassword({ email, password })

@@ -21,7 +21,7 @@ export default function DocumentsPage() {
   const shown = documents.filter((d) => filter === "all" || d.kind === filter);
   const go = (fn: () => void) => {
     fn();
-    router.push("/");
+    router.push("/editor");
   };
 
   async function copy() {
